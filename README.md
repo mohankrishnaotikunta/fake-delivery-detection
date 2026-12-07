@@ -1,9 +1,11 @@
-# Fake Product Delivery Detection System
+﻿# Fake Product Delivery Detection System
+
+[![CI](https://github.com/mohankrishnaotikunta/fake-delivery-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/mohankrishnaotikunta/fake-delivery-detection/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Tamper-proof package verification. A seller signs each package; delivery agents and customers scan its QR code;
 the backend verifies the signature and logs every scan.
 
-**Stack:** Java 21 · Spring Boot 3 · Spring Security + JWT · MongoDB · React (Vite) · JUnit 5 & Mockito · ZXing
+**Stack:** Java 21 Â· Spring Boot 3 Â· Spring Security + JWT Â· MongoDB Â· React (Vite) Â· JUnit 5 & Mockito Â· ZXing
 
 ## Workflow
 | Role | Does | Endpoint |
@@ -13,13 +15,13 @@ the backend verifies the signature and logs every scan.
 | Customer | Scans on arrival (stage `ARRIVAL`, marks `DELIVERED`) | `POST /api/scans` |
 | Any signed-in user | Audit log (sellers: their packages; others: their own scans) | `GET /api/audit` |
 
-Auth: `POST /api/auth/register`, `POST /api/auth/login` → JWT (Bearer).
+Auth: `POST /api/auth/register`, `POST /api/auth/login` â†’ JWT (Bearer).
 
 ## How verification works
 1. `hash = SHA-256(length-prefixed package fields)`; `signature = HMAC-SHA256(server secret, id:hash)`.
 2. QR text: `DVS1.{id}.{hash}.{signature}`.
 3. On scan: (a) signature valid? (b) package exists? (c) stored record still hashes to the signed hash?
-   Failing any step ⇒ `TAMPERED` with a reason (`SIGNATURE_INVALID`, `PACKAGE_NOT_FOUND`, `HASH_MISMATCH`, `MALFORMED_QR`).
+   Failing any step â‡’ `TAMPERED` with a reason (`SIGNATURE_INVALID`, `PACKAGE_NOT_FOUND`, `HASH_MISMATCH`, `MALFORMED_QR`).
 4. Every scan, genuine or not, is written to an append-only audit collection. The scan stage comes from the JWT role, never the client.
 
 Security notes: stateless JWT, BCrypt passwords, constant-time comparisons, role rules in `SecurityConfig`,
