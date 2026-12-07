@@ -14,10 +14,10 @@ Push-Location "$root/frontend"; try {
 } finally { Pop-Location }
 
 if ($E2E) {
-  $name = 'fdd-smoke-mongo'; $api = $null
+  $cname = 'fdd-smoke-mongo'; $api = $null
   try {
-    docker rm -f $name 2>$null | Out-Null
-    Step 'Start MongoDB' { docker run -d --name $name -p 27018:27017 mongo:7 | Out-Null }
+    $null = docker rm -f $cname 2>&1
+    Step 'Start MongoDB' { $null = docker run -d --name $cname -p 27018:27017 mongo:7 }
     Start-Sleep 6
     $env:MONGODB_URI = 'mongodb://localhost:27018/fdd_smoke'
     $api = Start-Process -PassThru -WindowStyle Hidden java -ArgumentList '-jar', "$root/backend/target/verify-1.0.0.jar", '--server.port=8089'
@@ -25,7 +25,7 @@ if ($E2E) {
     Step 'E2E smoke test' { node "$root/scripts/smoke.mjs" http://localhost:8089 }
   } finally {
     if ($api) { Stop-Process -Id $api.Id -Force -ErrorAction SilentlyContinue }
-    docker rm -f $name 2>$null | Out-Null
+    $null = docker rm -f $cname 2>&1
     Remove-Item Env:MONGODB_URI -ErrorAction SilentlyContinue
   }
 }
